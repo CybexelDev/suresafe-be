@@ -11,8 +11,8 @@ const createAdmin = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
 
-    const email = "admin@suresafe.com";
-    const password = "ChangeThisPassword123!";
+    const email = "admin@gmail.com";
+    const password = "admin@123";
 
     const existingAdmin = await Admin.findOne({ email });
 
