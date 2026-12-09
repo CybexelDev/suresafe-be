@@ -17,6 +17,11 @@ const createProduct = async (req, res) => {
       isNumbers,
       specifications,
       images,
+      sku,
+availability,
+productTypes,
+stock,
+popularity,
     } = req.body;
 
     if (
@@ -76,6 +81,11 @@ const createProduct = async (req, res) => {
       isNumbers,
       specifications,
       images,
+      sku,
+availability,
+productTypes,
+stock,
+popularity,
     });
 
     return res.status(201).json({
@@ -275,6 +285,11 @@ const updateProduct = async (req, res) => {
       "specifications",
       "images",
       "isActive",
+      "sku",
+"availability",
+"productTypes",
+"stock",
+"popularity",
     ];
 
     for (const field of allowedFields) {

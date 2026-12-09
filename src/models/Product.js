@@ -75,7 +75,12 @@ productTypes: [
     enum: ["ISI Certified", "EN Certified", "Heavy Duty"],
   },
 ],
-
+stock: {
+  type: Number,
+  required: true,
+  min: 0,
+  default: 0,
+},
 popularity: {
   type: Number,
   default: 0,
