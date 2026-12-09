@@ -12,6 +12,7 @@ const createProduct = async (req, res) => {
       brand,
       description,
       inStock,
+      featured,
       priceWithoutGst,
       gstPercentage,
       isNumbers,
@@ -71,6 +72,7 @@ popularity,
     }
 
     const product = await Product.create({
+      featured,
       label,
       category,
       brand: brand || null,
@@ -278,6 +280,8 @@ const updateProduct = async (req, res) => {
       "category",
       "brand",
       "description",
+        "featured",
+
       "inStock",
       "priceWithoutGst",
       "gstPercentage",
@@ -400,11 +404,37 @@ const deleteProduct = async (req, res) => {
   }
 };
 
+const getFeaturedProducts = async (req, res) => {
+  try {
+    const products = await Product.find({
+      isActive: true,
+      featured: true,
+    })
+      .populate("category", "name")
+      .populate("brand", "name")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: products.length,
+      products,
+    });
+  } catch (error) {
+    console.error("Get Featured Products Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch featured products",
+    });
+  }
+};
+
 module.exports = {
   createProduct,
   getAllProducts,
   getProductById,
   updateProduct,
   deleteProduct,
-  getProductFilterOptions
+  getProductFilterOptions,
+  getFeaturedProducts
 };

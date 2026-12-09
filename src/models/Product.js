@@ -106,6 +106,10 @@ popularity: {
         type: String,
       },
     ],
+    featured: {
+  type: Boolean,
+  default: false,
+},
 
     isActive: {
       type: Boolean,

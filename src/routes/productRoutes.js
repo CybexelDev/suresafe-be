@@ -9,6 +9,7 @@ const {
   getProductById,
   updateProduct,
   deleteProduct,
+  getFeaturedProducts
 } = require("../controllers/productController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -16,6 +17,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 // Public Routes
 router.get("/", getAllProducts);
 router.get("/filter-options", getProductFilterOptions);
+router.get("/featured", getFeaturedProducts);
 router.get("/:id", getProductById);
 
 // Admin Protected Routes
