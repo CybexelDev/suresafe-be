@@ -162,7 +162,7 @@ const getEnquiryById = async (req, res) => {
   try {
     const enquiry = await Enquiry.findById(req.params.id).populate(
       "items.product",
-      "label images sku"
+      "label images sku category priceWithGst"
     );
 
     if (!enquiry) {
