@@ -7,12 +7,15 @@ const {
   getTestimonialById,
   updateTestimonial,
   deleteTestimonial,
+  getActiveTestimonials
 } = require("../controllers/testimonialController");
 
 const authMiddleware = require("../middleware/authMiddleware");
 
 // Public
 router.get("/", getAllTestimonials);
+router.get("/all", getActiveTestimonials);
+
 
 // Admin
 router.post("/", authMiddleware, createTestimonial);
