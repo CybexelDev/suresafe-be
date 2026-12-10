@@ -58,9 +58,9 @@ const addToCart = async (req, res) => {
     await cart.save();
 
     cart = await Cart.findOne({ guestId }).populate(
-      "items.product",
-      "label images priceWithGst inStock"
-    );
+  "items.product",
+  "label sku description images priceWithoutGst gstPercentage priceWithGst inStock stock availability productTypes"
+);
 
     return res.status(200).json({
       success: true,
@@ -81,9 +81,9 @@ const getCart = async (req, res) => {
     const { guestId } = req.params;
 
     const cart = await Cart.findOne({ guestId }).populate(
-      "items.product",
-      "label images priceWithGst inStock"
-    );
+  "items.product",
+  "label sku description images priceWithoutGst gstPercentage priceWithGst inStock stock availability productTypes"
+);
 
     if (!cart) {
       return res.status(200).json({
@@ -146,9 +146,9 @@ const updateCartItem = async (req, res) => {
     await cart.save();
 
     const updatedCart = await Cart.findOne({ guestId }).populate(
-      "items.product",
-      "label images priceWithGst inStock"
-    );
+  "items.product",
+  "label sku description images priceWithoutGst gstPercentage priceWithGst inStock stock availability productTypes"
+);
 
     return res.status(200).json({
       success: true,
@@ -184,9 +184,9 @@ const removeCartItem = async (req, res) => {
     await cart.save();
 
     const updatedCart = await Cart.findOne({ guestId }).populate(
-      "items.product",
-      "label images priceWithGst inStock"
-    );
+  "items.product",
+  "label sku description images priceWithoutGst gstPercentage priceWithGst inStock stock availability productTypes"
+);
 
     return res.status(200).json({
       success: true,
