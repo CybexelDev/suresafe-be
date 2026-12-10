@@ -4,36 +4,57 @@ const Enquiry = require("../models/Enquiry");
 const getDashboardStats = async (req, res) => {
   try {
     // Product stats
-    const totalProducts = await Product.countDocuments();
-    const inStock = await Product.countDocuments({
-      stock: { $gt: 0 },
-    });
+// Product stats
+const totalProducts = await Product.countDocuments({
+  isActive: true,
+});
 
-    // Enquiry stats
+const inStock = await Product.countDocuments({
+  isActive: true,
+  inStock: true,
+  stock: { $gt: 0 },
+});
+
+const outOfStock = await Product.countDocuments({
+  isActive: true,
+  $or: [
+    { inStock: false },
+    { stock: 0 },
+  ],
+});
+    // Enquiry status stats
     const totalEnquiries = await Enquiry.countDocuments();
 
-    const newEnquiries = await Enquiry.countDocuments({
-      status: "new",
+    const pendingEnquiries = await Enquiry.countDocuments({
+      status: "Pending",
     });
 
-    const contactedEnquiries = await Enquiry.countDocuments({
-      status: "contacted",
+    const reviewedEnquiries = await Enquiry.countDocuments({
+      status: "Reviewed",
     });
 
-    const closedEnquiries = await Enquiry.countDocuments({
-      status: "closed",
+    const quotedEnquiries = await Enquiry.countDocuments({
+      status: "Quoted",
     });
 
-    // Last 6 months chart
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setDate(1);
-    sixMonthsAgo.setHours(0, 0, 0, 0);
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
+    const completedEnquiries = await Enquiry.countDocuments({
+      status: "Completed",
+    });
 
-    const monthlyEnquiries = await Enquiry.aggregate([
+    const cancelledEnquiries = await Enquiry.countDocuments({
+      status: "Cancelled",
+    });
+
+    // Last 6 months
+    const startDate = new Date();
+    startDate.setDate(1);
+    startDate.setHours(0, 0, 0, 0);
+    startDate.setMonth(startDate.getMonth() - 5);
+
+    const monthlyData = await Enquiry.aggregate([
       {
         $match: {
-          createdAt: { $gte: sixMonthsAgo },
+          createdAt: { $gte: startDate },
         },
       },
       {
@@ -45,15 +66,9 @@ const getDashboardStats = async (req, res) => {
           count: { $sum: 1 },
         },
       },
-      {
-        $sort: {
-          "_id.year": 1,
-          "_id.month": 1,
-        },
-      },
     ]);
 
-    // Fill missing months with 0
+    // Fill empty months with 0
     const enquiriesOverTime = [];
 
     for (let i = 0; i < 6; i++) {
@@ -64,7 +79,7 @@ const getDashboardStats = async (req, res) => {
       const year = date.getFullYear();
       const month = date.getMonth() + 1;
 
-      const found = monthlyEnquiries.find(
+      const existing = monthlyData.find(
         (item) =>
           item._id.year === year &&
           item._id.month === month
@@ -76,69 +91,66 @@ const getDashboardStats = async (req, res) => {
         label: date.toLocaleDateString("en-IN", {
           month: "short",
         }),
-        count: found ? found.count : 0,
+        count: existing ? existing.count : 0,
       });
     }
 
-    // Top 5 most enquired products
+    // Most enquired products
     const mostEnquiredProducts = await Enquiry.aggregate([
       {
+        $unwind: "$items",
+      },
+      {
         $group: {
-          _id: "$productId",
+          _id: "$items.product",
+          name: { $first: "$items.productName" },
           count: { $sum: 1 },
+          totalQuantity: { $sum: "$items.quantity" },
         },
       },
       {
-        $sort: { count: -1 },
+        $sort: {
+          count: -1,
+        },
       },
       {
         $limit: 5,
       },
       {
-        $lookup: {
-          from: Product.collection.name,
-          localField: "_id",
-          foreignField: "_id",
-          as: "product",
-        },
-      },
-      {
-        $unwind: {
-          path: "$product",
-          preserveNullAndEmptyArrays: true,
-        },
-      },
-      {
         $project: {
           _id: 0,
           productId: "$_id",
-          name: {
-            $ifNull: ["$product.name", "$product.label"],
-          },
+          name: 1,
           count: 1,
+          totalQuantity: 1,
         },
       },
     ]);
 
-    // Recent 5 enquiries
+    // Recent enquiries
     const recentEnquiries = await Enquiry.find()
       .sort({ createdAt: -1 })
       .limit(5)
-      .populate("productId", "name label");
+      .select(
+        "enquiryId customerName companyName mobileNumber email status createdAt items"
+      );
 
     return res.status(200).json({
       success: true,
       dashboard: {
-        products: {
-          total: totalProducts,
-          inStock,
-        },
+      products: {
+  total: totalProducts,
+  inStock,
+  outOfStock,
+},
 
         enquiries: {
           total: totalEnquiries,
-          new: newEnquiries,
-          contacted: contactedEnquiries,
-          closed: closedEnquiries,
+          pending: pendingEnquiries,
+          reviewed: reviewedEnquiries,
+          quoted: quotedEnquiries,
+          completed: completedEnquiries,
+          cancelled: cancelledEnquiries,
         },
 
         enquiriesOverTime,
