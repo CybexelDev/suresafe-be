@@ -32,7 +32,10 @@ const testimonialSchema = new mongoose.Schema(
       min: 1,
       max: 5,
     },
-
+isActive: {
+  type: Boolean,
+  default: true,
+},
     initials: {
       type: String,
       default: "",
