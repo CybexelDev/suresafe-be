@@ -13,6 +13,7 @@ const testimonialRoutes = require("./routes/testimonialRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const enquiryRoutes = require("./routes/enquiryRoutes");
 const contactRoutes = require("./routes/contactRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use("/api/brands", brandRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/testimonials", testimonialRoutes);
 app.use("/api/cart", cartRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.use("/api/contact", contactRoutes);
 app.use("/api/enquiries", enquiryRoutes);
