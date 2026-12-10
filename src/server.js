@@ -30,8 +30,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/testimonials", testimonialRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/dashboard", dashboardRoutes);
-
-app.use("/api/contact", contactRoutes);
+app.use("/api/contacts", contactRoutes);
 app.use("/api/enquiries", enquiryRoutes);
 // Test route
 app.get("/", (req, res) => {
